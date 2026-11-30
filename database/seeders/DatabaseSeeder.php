@@ -17,13 +17,23 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun Admin (Pengelola Kost)
+        // 1. Akun Admin & Ibu Kost (Pemilik/Pengelola Kost)
         $admin = User::firstOrCreate(
             ['email' => 'admin@kostay.com'],
             [
                 'name' => 'Admin koStay',
                 'password' => Hash::make('password123'),
                 'phone_number' => '081234567890',
+                'role' => 'admin',
+            ]
+        );
+
+        $ibuKost = User::firstOrCreate(
+            ['email' => 'ibukost@kostay.com'],
+            [
+                'name' => 'Ibu Sri Wahyuni',
+                'password' => Hash::make('password123'),
+                'phone_number' => '081234567891',
                 'role' => 'admin',
             ]
         );
@@ -45,6 +55,16 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Siti Rahma',
                 'password' => Hash::make('password123'),
                 'phone_number' => '087712345678',
+                'role' => 'tenant',
+            ]
+        );
+
+        $tenant3 = User::firstOrCreate(
+            ['email' => 'penghuni@kostay.com'],
+            [
+                'name' => 'Dion Arya Wijaya',
+                'password' => Hash::make('password123'),
+                'phone_number' => '085690123303',
                 'role' => 'tenant',
             ]
         );
@@ -139,6 +159,35 @@ class DatabaseSeeder extends Seeder
                     'description' => 'Bohlam lampu kamar mandi mati sejak kemarin malam. Mohon bantuannya untuk diganti.',
                     'photo_path' => null,
                     'status' => 'Diajukan',
+                ]
+            );
+        }
+
+        // Kontrak & tagihan contoh untuk akun penghuni@kostay.com (Kamar A03)
+        $roomA03 = Room::where('room_number', 'A03')->first();
+        if ($roomA03 && $tenant3) {
+            $contract3 = RentalContract::firstOrCreate(
+                [
+                    'user_id' => $tenant3->id,
+                    'room_id' => $roomA03->id,
+                ],
+                [
+                    'start_date' => '2026-11-01',
+                    'end_date' => '2027-10-31',
+                    'deposit_amount' => 500000.00,
+                    'status' => 'Aktif',
+                ]
+            );
+
+            Invoice::firstOrCreate(
+                ['invoice_code' => 'INV-202611-0002'],
+                [
+                    'contract_id' => $contract3->id,
+                    'period_month' => 11,
+                    'period_year' => 2026,
+                    'amount_due' => 1550000.00,
+                    'due_date' => '2026-11-10',
+                    'status' => 'Belum Lunas',
                 ]
             );
         }

@@ -16,6 +16,10 @@ class AuthController extends Controller
     public function showLoginForm(): View|RedirectResponse
     {
         if (Auth::check()) {
+            if (Auth::user()->isAdmin() && Route::has('admin.dashboard')) {
+                return redirect()->route('admin.dashboard');
+            }
+
             return Auth::user()->isTenant() && Route::has('tenant.dashboard')
                 ? redirect()->route('tenant.dashboard')
                 : redirect()->route('home');

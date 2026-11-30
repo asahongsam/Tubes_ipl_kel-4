@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TenantDashboardController;
 use App\Models\Room;
@@ -35,4 +36,14 @@ Route::middleware(['auth', 'role:tenant'])->prefix('dashboard')->name('tenant.')
     Route::post('/tagihan/{invoice}/bayar', [TenantDashboardController::class, 'payInvoice'])->name('invoices.pay');
     Route::get('/keluhan', [TenantDashboardController::class, 'complaints'])->name('complaints.index');
     Route::post('/keluhan', [TenantDashboardController::class, 'storeComplaint'])->name('complaints.store');
+});
+
+// Admin / Pemilik Kost Dashboard Routes (Protected by auth & role:admin)
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', fn () => redirect()->route('admin.dashboard'));
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/penghuni', [AdminDashboardController::class, 'tenants'])->name('tenants.index');
+    Route::get('/keuangan', [AdminDashboardController::class, 'finance'])->name('finance.index');
+    Route::get('/keluhan', [AdminDashboardController::class, 'complaints'])->name('complaints.index');
+    Route::get('/profil', [AdminDashboardController::class, 'profile'])->name('profile');
 });
